@@ -17,7 +17,7 @@ Audio can take many forms. One of the most familiar forms of audio is the human 
 
 # Sending
 
-This section describes the steps from the microphone input to sending it out as radio waves.
+This section describes the steps starting from the microphone input to sending out the audio as radio waves.
 
 ***
 
