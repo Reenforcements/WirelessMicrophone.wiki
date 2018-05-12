@@ -11,10 +11,6 @@ Insert video here
 
 When the user speaks into the 600 Ohm microphone, a small signal is generated on the wires leading off the microphone. This signal's amplitude is only about 10mV, so it has to be amplified before the Arduino can read it. Before being amplified, the weak signal from the microphone is added to a 2.5V DC signal. 2.5V DC is chosen specially as it is halfway between 5V and ground. This signal is fed into an operational amplifier, where the signal is amplified from ±2.010V to roughly 5V to 0V. This signal is fed into the Arduino's ADC, where it is sampled at nearly 20kHz. Every time 16 samples are read from the ADC, they're uploaded to the nRF24L01+. After 3 packets of 16 samples have been uploaded, the nRF24L01+ sends the samples to the receiver. The receiver picks up these samples and are downloaded by the Arduino on the receiving end. The Arduino uses an internal timer to write each sample out one at a time to the digital potentiometer at a rate of about 20kHz. The digital potentiometer is used as a DAC by acting as a voltage divider. This output voltage is then shifted from 5V to 0V to ±2.5V. The voltage is then attenuated to ±0.4V so it is within the right range to be connected to speakers.
 
-# Background
-
-Audio can take many forms. One of the most familiar forms of audio is the human voice. The human voice is composed of many different waves of varying frequency and phase. These waves are all added and subtracted from one another, forming our unique set of sounds. The most natural form of these waves is air waves. When we speak, we vibrate the air in very specific ways. When someone hears your voice, its because these air wave vibrations have reached the inside of the persons ears. Air waves are not the only form of audio, however. A very common way of representing audio an AC voltage traveling on a wire. This is what happens when you play music over headphones. The AC voltage on the wire travels through a coil of wire which is adjacent to a permanent magnet attached to a membrane. When the AC voltage travels through the coil, it effectively creates an electromagnet, causing the permanent magnet nearby to oscillate according to the AC voltage on the wire. This vibrating membrane creates the air waves that we can actually hear. Audio as an AC voltage is a very powerful tool.
-
 # Sending
 
 This section describes the steps starting from the microphone input to sending out the audio as radio waves.
@@ -54,4 +50,19 @@ Within the ADC's ISR (interrupt service routine), we store the completed convers
 [![](https://github.com/Reenforcements/WirelessMicrophone/blob/master/ReadmeContent/Sending.png?raw=true)](https://github.com/Reenforcements/WirelessMicrophone/blob/master/ReadmeContent/Sending.png?raw=true)
 **Figure 1 - The circuit diagram for the transmitting portion of the wireless microphone.**
 
-### Data Re
+### Downloading Incoming Data
+
+As the radio waves from the transmission hit the receiving nRF24L01+, they're decoded back into bytes and placed into RX FIFOs. From there, they are downloaded by the Arduino through SPI.
+
+### Digital to Analog Conversion
+
+The Arduino will have to output these bytes as an analog signal, but the Arduino doesn't have a DAC. The solution is to use a digital potentiometer. A _digital potentiometer_ works just like a regular potentiometer. It has three terminals, where the outer most terminals always have a constant resistance between them, and it has a wiper, which can be "moved" to vary the resistance between it and either outer pin. The major difference here is that with a digital potentiometer, we can write a byte to it through SPI to change the position of that wiper. If we use it as a voltage divider, we can get a true analog output from 0V to 5V in increments of 0.0196V.
+
+### Outputting the Bytes
+
+Once the Arduino has the bytes in memory, it has to write them out one at a time to the digital potentiometer. It has to try to do this at the same rate its receiving them at. To help accomplish this, a timer and accompanying interrupt service routine was set up with the same period as the timer used to sample the audio on the sending Arduino. This way, the bytes can be written out one at a time at a fairly consistent rate.
+
+### Finishing the Signal
+
+The digital potentiometer's 0V to 5V output needs to be adjusted a little more before the signal can be connected to speakers. First, the DC component of the signal needs to be removed. This is done by using an OP amp in a subtraction configuration and results in a ±2.5V signal. Next, the signal needs to be attenuated to be about ±0.4V. Finally, the signal is ready to be connected to speakers! 
+
