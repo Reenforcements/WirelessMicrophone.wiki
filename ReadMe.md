@@ -66,3 +66,7 @@ Once the Arduino has the bytes in memory, it has to write them out one at a time
 
 The digital potentiometer's 0V to 5V output needs to be adjusted a little more before the signal can be connected to speakers. First, the DC component of the signal needs to be removed. This is done by using an OP amp in a subtraction configuration and results in a ±2.5V signal. Next, the signal needs to be attenuated to be about ±0.4V. Finally, the signal is ready to be connected to speakers! 
 
+# Video
+
+Here's a video of the working project.
+[![](https://github.com/Reenforcements/WirelessMicrophone/blob/master/ReadmeContent/VideoPreview.png?raw=true)](https://www.youtube.com/watch?v=csm7CFm7-78&feature=youtu.be)
